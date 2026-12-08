@@ -109,9 +109,28 @@ Voice Memos keeps a folder of `.m4a` recordings, and next to some of them a `.co
 
 | Source | What it gives |
 | --- | --- |
-| the `.m4a` file | the duration, from the `mvhd` box, and the transcript, from the `tsrp` box |
+| the `.m4a` file | the transcript, from the `tsrp` box, and the duration, from the `mvhd` box when the manifest has none |
 | `<id>.composition/manifest.plist` | the title, the creation date, a duration, and a transcript when the audio file has none |
 | the file name | the id, and a recorded date when the manifest has none |
+
+```mermaid
+flowchart LR
+  library["Voice Memos library: .m4a files"]
+  composition["Composition folder: manifest.plist"]
+  ios["iOS transcripts: tsrp box and manifest"]
+  spotlight["Spotlight candidates, with --spotlight"]
+  memotext["memotext: discovery and readers"]
+  probe["probe output"]
+  list["list output"]
+  show["show output"]
+  library --> memotext
+  composition --> memotext
+  ios --> memotext
+  spotlight --> memotext
+  memotext --> probe
+  memotext --> list
+  memotext --> show
+```
 
 The folder is found by probing these locations in order, and the first one that can be listed and holds at least one `.m4a` file wins:
 
@@ -133,7 +152,7 @@ The code is tested on Linux with synthetic fixtures. It has not been run against
 | `memotext list` | Lists the recordings, newest first, with date, duration, transcript source and title. |
 | `memotext show ID` | Shows one recording and its transcript. |
 
-Every command accepts `--spotlight` to also ask Spotlight when no known path is readable (macOS only), and `--json` for machine readable output. `list` and `show` accept `--library PATH` to read a folder you point at. `memotext --version` prints the version. The command exits 0 on success, 1 when no readable library is found or an id matches nothing, and 2 for a usage error. The [CLI reference](https://github.com/klappe-pm/memotext/blob/main/docs/reference/cli.md) covers the full surface, and the [Python API reference](https://github.com/klappe-pm/memotext/blob/main/docs/reference/python-api.md) covers the library.
+Every command accepts `--spotlight` to also ask Spotlight when no known path is readable (macOS only), and `--json` for machine readable output. `list` and `show` accept `--library PATH` to read a folder you point at. `memotext --version` prints the version. The command exits 0 on success, 1 when no readable library is found or an id matches nothing, 2 for a usage error, and 141 when the reader of standard output closes the pipe early, as `memotext list | head -1` does. The [CLI reference](https://github.com/klappe-pm/memotext/blob/main/docs/reference/cli.md) covers the full surface, and the [Python API reference](https://github.com/klappe-pm/memotext/blob/main/docs/reference/python-api.md) covers the library.
 
 ## Documentation
 
